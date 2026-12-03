@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sensywave — AI Mix & Master</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0b10; --panel:#13131b; --line:#25252f; --text:#ecebf3; --muted:#8a8999;
+    --accent:#7cf2c8; --accent2:#a78bfa; --warn:#ff8a7a;
+    --r:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;
+    background-image:radial-gradient(900px 500px at 85% -10%,rgba(167,139,250,.14),transparent 60%),
+                     radial-gradient(700px 400px at -10% 20%,rgba(124,242,200,.09),transparent 60%);}
+  .wrap{max-width:980px;margin:0 auto;padding:36px 20px 80px}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:44px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.02em}
+  .logo svg{width:34px;height:34px}
+  .tag{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);border:1px solid var(--line);padding:6px 10px;border-radius:99px}
+  h1{font-size:clamp(34px,6vw,58px);line-height:1.02;letter-spacing:-.04em;margin:0 0 14px}
+  h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{color:var(--muted);font-size:18px;max-width:560px;margin:0 0 36px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:720px){.grid2{grid-template-columns:1fr}}
+  .drop{position:relative;border:1.5px dashed var(--line);border-radius:var(--r);background:var(--panel);padding:26px 22px;cursor:pointer;transition:.15s;min-height:132px}
+  .drop:hover,.drop.over{border-color:var(--accent);background:#161620}
+  .drop.filled{border-style:solid;border-color:#2f3a37}
+  .drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+  .drop .k{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--accent);letter-spacing:.08em}
+  .drop .t{font-size:20px;font-weight:500;margin:8px 0 4px}
+  .drop .s{color:var(--muted);font-size:14px;word-break:break-all}
+  section.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px;margin-top:16px}
+  .label{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);letter-spacing:.08em;margin-bottom:12px;text-transform:uppercase}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line);background:transparent;color:var(--text);padding:10px 16px;border-radius:99px;font:inherit;font-size:15px;cursor:pointer}
+  .chip.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+  .row{display:flex;gap:28px;flex-wrap:wrap}
+  .row > div{flex:1;min-width:240px}
+  details summary{cursor:pointer;color:var(--muted);font-size:15px;list-style:none;margin-top:18px}
+  details summary::before{content:"+ ";color:var(--accent)}
+  details[open] summary::before{content:"– "}
+  .sliders{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px 28px;margin-top:16px}
+  .sl label{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+  .sl label span:last-child{font-family:"JetBrains Mono",monospace;color:var(--accent)}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  input[type=number]{width:100%;background:#0e0e14;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:9px 12px;font:inherit}
+  .go{margin-top:22px;width:100%;border:0;border-radius:var(--r);padding:20px;font:inherit;font-size:19px;font-weight:700;cursor:pointer;
+      background:linear-gradient(90deg,var(--accent),var(--accent2));color:#0b0b10;transition:.15s}
+  .go:disabled{opacity:.45;cursor:not-allowed}
+  .go.busy{background:#1d1d27;color:var(--muted)}
+  .err{color:var(--warn);margin-top:12px;min-height:1em}
+  #result{display:none}
+  .ab{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .play{width:58px;height:58px;border-radius:50%;border:0;background:var(--text);color:var(--bg);font-size:20px;cursor:pointer;flex:none}
+  .toggle{display:flex;border:1px solid var(--line);border-radius:99px;padding:4px}
+  .toggle button{border:0;background:transparent;color:var(--muted);font:inherit;padding:9px 18px;border-radius:99px;cursor:pointer}
+  .toggle button.on{background:var(--accent);color:#0b0b10;font-weight:700}
+  canvas{width:100%;height:90px;display:block;margin-top:16px;cursor:pointer}
+  .time{font-family:"JetBrains Mono",monospace;color:var(--muted);font-size:13px;margin-left:auto}
+  .stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:18px}
+  .stat b{display:block;font-family:"JetBrains Mono",monospace;font-size:22px}
+  .stat span{color:var(--muted);font-size:13px}
+  .dl{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+  .dl a{flex:1;min-width:180px;text-align:center;text-decoration:none;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:14px;font-weight:500}
+  .dl a:first-child{background:var(--text);color:var(--bg);border-color:var(--text)}
+  footer{color:var(--muted);font-size:13px;margin-top:40px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 34 34" fill="none"><rect width="34" height="34" rx="9" fill="#13131b" stroke="#25252f"/>
+        <path d="M6 17c2.5-6 4.5-6 7 0s4.5 6 7 0 4.5-6 8 0" stroke="url(#g)" stroke-width="2.6" stroke-linecap="round"/>
+        <defs><linearGradient id="g" x1="6" x2="28" y1="0" y2="0"><stop stop-color="#7cf2c8"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs></svg>
+      Sensywave
+    </div>
+    <div class="tag">AI MIX · MASTER</div>
+  </header>
+
+  <h1>Vokalini yükle.<br><em>Gerisini biz miksleyelim.</em></h1>
+  <p class="lead">Vokal ve beat'i ayrı yükle. Sensywave vokali temizler, beat'e oturtur, efektleri ekler ve şarkıyı yayına hazır ses seviyesinde master'lar.</p>
+
+  <div class="grid2">
+    <div class="drop" id="dropVocal">
+      <input type="file" accept="audio/*,.wav,.mp3,.flac,.m4a" id="fileVocal">
+      <div class="k">01 · VOKAL</div>
+      <div class="t">Vokal kaydını bırak</div>
+      <div class="s">WAV, MP3, FLAC, M4A · beat ile aynı noktadan başlamalı</div>
+    </div>
+    <div class="drop" id="dropBeat">
+      <input type="file" accept="audio/*,.wav,.mp3,.flac,.m4a" id="fileBeat">
+      <div class="k">02 · BEAT</div>
+      <div class="t">Beat / enstrümantali bırak</div>
+      <div class="s">Vokalsiz altyapı</div>
+    </div>
+  </div>
+
+  <section class="card">
+    <div class="row">
+      <div>
+        <div class="label">Tarz</div>
+        <div class="chips" id="presets">
+          <button class="chip" data-p="rap">Rap / Trap</button>
+          <button class="chip on" data-p="pop">Pop</button>
+          <button class="chip" data-p="rnb">R&B</button>
+          <button class="chip" data-p="akustik">Akustik</button>
+        </div>
+      </div>
+      <div>
+        <div class="label">Ses yüksekliği</div>
+        <div class="chips" id="loud">
+          <button class="chip on" data-l="-14">Streaming −14</button>
+          <button class="chip" data-l="-11">Güçlü −11</button>
+          <button class="chip" data-l="-9">Kulüp −9</button>
+        </div>
+      </div>
+    </div>
+
+    <details>
+      <summary>İnce ayarlar</summary>
+      <div class="sliders" id="sliders"></div>
+      <div class="sliders">
+        <div class="sl"><label><span>BPM (delay'i tempoya oturtur)</span><span>ops.</span></label><input type="number" id="bpm" placeholder="örn. 90" min="40" max="220"></div>
+        <div class="sl"><label><span>Vokali kaydır (ms)</span><span>+ geciktirir</span></label><input type="number" id="shift" value="0" step="5"></div>
+      </div>
+    </details>
+  </section>
+
+  <button class="go" id="go" disabled>Mix & Master</button>
+  <div class="err" id="err"></div>
+
+  <section class="card" id="result">
+    <div class="ab">
+      <button class="play" id="play" aria-label="Oynat">▶</button>
+      <div class="toggle">
+        <button id="tBefore">Önce</button>
+        <button id="tAfter" class="on">Sensywave</button>
+      </div>
+      <div class="time" id="time">0:00 / 0:00</div>
+    </div>
+    <canvas id="wave"></canvas>
+    <div class="stats" id="stats"></div>
+    <div class="dl">
+      <a id="dlMp3" download>MP3 indir (320 kbps)</a>
+      <a id="dlWav" download>WAV indir (24-bit)</a>
+    </div>
+  </section>
+
+  <footer>"Önce" kaydı da aynı ses yüksekliğine getirilir, böylece farkı adil dinlersin.</footer>
+</div>
+
+<audio id="aBefore" preload="auto"></audio>
+<audio id="aAfter" preload="auto"></audio>
+
+<script>
+const $ = id => document.getElementById(id);
+const SLIDERS = [
+  {k:"vocal_offset_db", n:"Vokal seviyesi", min:-4, max:5, step:.5, f:v=>(v>0?"+":"")+v+" dB"},
+  {k:"reverb", n:"Reverb", min:0, max:.6, step:.01, f:v=>Math.round(v*100)+"%"},
+  {k:"delay", n:"Delay", min:0, max:.4, step:.01, f:v=>Math.round(v*100)+"%"},
+  {k:"presence_db", n:"Netlik (3.5 kHz)", min:0, max:6, step:.5, f:v=>"+"+v+" dB"},
+  {k:"air_db", n:"Hava (10 kHz)", min:0, max:6, step:.5, f:v=>"+"+v+" dB"},
+  {k:"deess", n:"De-esser (sss azaltma)", min:0, max:1, step:.05, f:v=>Math.round(v*100)+"%"},
+  {k:"duck_db", n:"Beat'i vokale yer açacak kadar kıs", min:0, max:6, step:.5, f:v=>"−"+v+" dB"},
+];
+let PRESETS = {}, preset = "pop", target = -14, files = {vocal:null, beat:null};
+
+// İnce ayar kaydırıcıları
+$("sliders").innerHTML = SLIDERS.map(s => `
+  <div class="sl"><label><span>${s.n}</span><span id="v_${s.k}"></span></label>
+  <input type="range" id="r_${s.k}" min="${s.min}" max="${s.max}" step="${s.step}"></div>`).join("");
+SLIDERS.forEach(s => $("r_"+s.k).addEventListener("input", e => $("v_"+s.k).textContent = s.f(+e.target.value)));
+
+function applyPreset(p){
+  const vals = PRESETS[p]; if(!vals) return;
+  SLIDERS.forEach(s => { $("r_"+s.k).value = vals[s.k]; $("v_"+s.k).textContent = s.f(vals[s.k]); });
+}
+fetch("/api/presets").then(r=>r.json()).then(d => { PRESETS = d.presets; applyPreset(preset); });
+
+document.querySelectorAll("#presets .chip").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#presets .chip").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); preset = b.dataset.p; applyPreset(preset);
+});
+document.querySelectorAll("#loud .chip").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#loud .chip").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on"); target = +b.dataset.l;
+});
+
+// Dosya alanları
+function bindDrop(zone, input, key){
+  const z = $(zone), i = $(input);
+  ["dragenter","dragover"].forEach(e => z.addEventListener(e, ev => {ev.preventDefault(); z.classList.add("over");}));
+  ["dragleave","drop"].forEach(e => z.addEventListener(e, () => z.classList.remove("over")));
+  i.addEventListener("change", () => {
+    const f = i.files[0]; if(!f) return;
+    files[key] = f; z.classList.add("filled");
+    z.querySelector(".s").textContent = `${f.name} · ${(f.size/1048576).toFixed(1)} MB`;
+    $("go").disabled = !(files.vocal && files.beat);
+  });
+}
+bindDrop("dropVocal","fileVocal","vocal");
+bindDrop("dropBeat","fileBeat","beat");
+
+// Gönder
+$("go").onclick = async () => {
+  const fd = new FormData();
+  fd.append("vocal", files.vocal); fd.append("beat", files.beat);
+  fd.append("preset", preset); fd.append("target_lufs", target);
+  SLIDERS.forEach(s => fd.append(s.k, $("r_"+s.k).value));
+  if($("bpm").value) fd.append("bpm", $("bpm").value);
+  fd.append("vocal_offset_ms", $("shift").value || 0);
+
+  const btn = $("go"); btn.disabled = true; btn.classList.add("busy");
+  let dots = 0; const steps = ["Vokal temizleniyor","Beat'e oturtuluyor","Efektler ekleniyor","Master'lanıyor"];
+  const tick = setInterval(() => btn.textContent = steps[Math.min(3, Math.floor(dots++/3))] + "…", 700);
+  btn.textContent = steps[0] + "…"; $("err").textContent = "";
+  try{
+    const res = await fetch("/api/mix", {method:"POST", body:fd});
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.detail || "Bir hata oluştu");
+    showResult(data);
+  }catch(e){ $("err").textContent = e.message; }
+  finally{ clearInterval(tick); btn.classList.remove("busy"); btn.textContent = "Tekrar Mix & Master"; btn.disabled = false; }
+};
+
+// Sonuç: Önce / Sonra karşılaştırma
+const A = {before:$("aBefore"), after:$("aAfter")};
+let side = "after", peaks = null;
+function cur(){ return A[side]; }
+function fmt(t){ t = Math.floor(t||0); return Math.floor(t/60)+":"+String(t%60).padStart(2,"0"); }
+
+function showResult(d){
+  A.before.src = d.files.before; A.after.src = d.files.mp3;
+  $("dlMp3").href = d.files.mp3; $("dlWav").href = d.files.wav;
+  const s = d.stats;
+  $("stats").innerHTML = `
+    <div class="stat"><b>${s.lufs} LUFS</b><span>Entegre ses yüksekliği</span></div>
+    <div class="stat"><b>${s.true_peak_db} dBTP</b><span>True peak (tavan −1)</span></div>
+    <div class="stat"><b>${fmt(s.duration_s)}</b><span>Süre</span></div>`;
+  $("result").style.display = "block"; $("play").textContent = "▶";
+  $("result").scrollIntoView({behavior:"smooth"});
+  drawWave(d.files.mp3);
+}
+
+async function drawWave(url){
+  const buf = await (await fetch(url)).arrayBuffer();
+  const ctx = new (window.AudioContext||window.webkitAudioContext)();
+  const audio = await ctx.decodeAudioData(buf); ctx.close();
+  const ch = audio.getChannelData(0), N = 300, step = Math.floor(ch.length/N);
+  peaks = Array.from({length:N}, (_,i) => { let m=0; for(let j=i*step;j<(i+1)*step;j+=16) m=Math.max(m,Math.abs(ch[j])); return m; });
+  render();
+}
+function render(){
+  const c = $("wave"), dpr = window.devicePixelRatio||1;
+  c.width = c.clientWidth*dpr; c.height = c.clientHeight*dpr;
+  const g = c.getContext("2d"); g.clearRect(0,0,c.width,c.height);
+  if(!peaks) return;
+  const a = cur(), prog = a.duration ? a.currentTime/a.duration : 0, w = c.width/peaks.length;
+  peaks.forEach((p,i) => {
+    const h = Math.max(2*dpr, p*c.height*.95);
+    g.fillStyle = i/peaks.length < prog ? (side==="after" ? "#7cf2c8" : "#a78bfa") : "#2a2a36";
+    g.fillRect(i*w, (c.height-h)/2, Math.max(1, w-1.5*dpr), h);
+  });
+  $("time").textContent = fmt(a.currentTime)+" / "+fmt(a.duration);
+}
+function loop(){ render(); if(!cur().paused) requestAnimationFrame(loop); }
+
+$("play").onclick = () => {
+  const a = cur();
+  if(a.paused){ a.play(); $("play").textContent = "❚❚"; loop(); }
+  else { a.pause(); $("play").textContent = "▶"; }
+};
+function switchTo(s){
+  if(s === side) return;
+  const from = cur(), playing = !from.paused, t = from.currentTime;
+  from.pause(); side = s; const to = cur(); to.currentTime = t;
+  if(playing){ to.play(); loop(); }
+  $("tBefore").classList.toggle("on", s==="before"); $("tAfter").classList.toggle("on", s==="after");
+  render();
+}
+$("tBefore").onclick = () => switchTo("before");
+$("tAfter").onclick = () => switchTo("after");
+$("wave").onclick = e => {
+  const a = cur(); if(!a.duration) return;
+  const r = e.target.getBoundingClientRect();
+  a.currentTime = (e.clientX - r.left)/r.width * a.duration; render();
+};
+Object.values(A).forEach(a => a.addEventListener("ended", () => $("play").textContent = "▶"));
+window.addEventListener("resize", render);
+</script>
+</body>
+</html>
